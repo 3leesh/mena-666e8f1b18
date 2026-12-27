@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>اعثر على حسابك</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#e9ecef;color:#111}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#232f3e;color:#fff;padding:16px;font-size:18px;font-weight:600}
+main{padding:12px;max-width:520px;margin:auto}
+input{width:100%;box-sizing:border-box;font-size:18px;padding:14px;border:2px solid #ccc;border-radius:10px}
+.item{background:#fff;border:1px solid #d5d9d9;border-radius:10px;padding:14px;margin-top:12px}
+.name{direction:ltr;text-align:start;font-size:19px;font-weight:700;color:#111;line-height:1.3}
+.user{direction:ltr;text-align:left;font-size:20px;font-weight:600;color:#111;background:#fff8ec;border:1px solid #f0d9a8;border-radius:8px;padding:10px;word-break:break-all;margin:8px 0 10px;font-family:system-ui,sans-serif}
+#lang{width:auto;font-size:15px;padding:6px 14px;background:#fff;color:#111;border-radius:20px}
+button:not(#lang){width:100%;font-size:18px;padding:12px;border:0;border-radius:8px;background:#ff9900;font-weight:700}
+button.ok{background:#2e9e4f;color:#fff}
+.hint{color:#666;margin-top:14px;text-align:center}
+</style></head><body>
+<header><span id="ttl"></span><button id="lang" type="button"></button></header>
+<main>
+<input id="q" placeholder="" autocomplete="off" autofocus>
+<div id="out"></div>
+</main>
+<script>
+const DATA=[{"name": "Jumaa Salem Lamloum Salem", "username": "jumaa46831@outlook.sa"}, {"name": "Mohamed Gamal Riad Sayed", "username": "mohamed364572@outlook.com"}, {"name": "Mustafa Hussein Mohamed Foly", "username": "mostafa.hussin.mohamed@outlook.sa"}, {"name": "Mahmoud Badr Ibrahim Ali", "username": "nmahmoud.badr105178@obs-co.com"}, {"name": "Mohamed Abdulkareem Arafa Khalil", "username": "mohamed.abdulkareem200333@obs-co.com"}, {"name": "Mahmoud Khaled Hussein Mohammed", "username": "mahmoud.khaled103451@obs-co.com"}, {"name": "Abdo Mohammed Abdulrahmeem Abdulaal", "username": "bwdyalhlwany7@gmail.com"}, {"name": "Mohammed Osama Saad Mohammed", "username": "gedowceliatala@gmail.com"}, {"name": "Abdul Ih Saeed Mohamed Abbas", "username": "b95501765@gmail.com"}, {"name": "Omar Ahmed Ibrahim Mahroos", "username": "omarmahroos76@gmail.com"}];
+const T={ar:{t:'اعثر على حسابك',p:'ابحث باسمك',n:'لا توجد نتيجة. اسأل المدرب.',c:'نسخ',d:'تم النسخ ✓',l:'English'},
+en:{t:'Find your login',p:'Search by your name',n:'No match. Ask your trainer.',c:'Copy',d:'Copied ✓',l:'العربية'}};
+let L=localStorage.getItem('lang')||'ar';
+const q=document.getElementById('q'),out=document.getElementById('out');
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F]/g,'');
+const AR={'ب':'b','ت':'t','ث':'t','ج':'k','ح':'h','خ':'k','د':'d','ذ':'d','ر':'r','ز':'s','س':'s','ش':'s','ص':'s','ض':'d','ط':'t','ظ':'s','غ':'k','ف':'f','ق':'k','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','ة':'h','پ':'b','گ':'k','چ':'k','ڤ':'f'};
+function skelEn(w){w=w.toLowerCase().replace(/abd[ue]?l|abd[ae]l/g,'abd').replace(/^(al|el)(?=.{3})/,'')
+ .replace(/kh/g,'k').replace(/sh/g,'s').replace(/th/g,'t').replace(/gh/g,'k').replace(/ph/g,'f').replace(/dh/g,'d')
+ .replace(/[cgjq]/g,'k').replace(/z/g,'s').replace(/[aeiouwy'`]/g,'').replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');return w}
+function skelAr(w){w=w.replace(/^(عبد)ال(?=.{2})/,'$1').replace(/^ال(?=.{3})/,'').replace(/(?<=.{2})[هة]$/,'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');
+ let o='';for(const c of w)if(AR[c])o+=AR[c];return o.replace(/(.)\1+/g,'$1')}
+const hasAr=s=>/[\u0600-\u06FF]/.test(s);
+DATA.forEach(d=>{d.tk=d.name.split(/[\s\-_.]+/).map(skelEn).filter(Boolean);d.tk=d.tk.concat(d.tk.filter(x=>x.startsWith('bd')&&x.length>3).map(x=>x.slice(2)));d.sk=d.tk.join('')});
+function match(d,t,raw){
+ if(hasAr(raw)){const toks=raw.trim().split(/\s+/).map(skelAr).filter(Boolean);return toks.length&&toks.every(k=>d.tk.some(x=>x.startsWith(k)||(x.length>=3&&k.startsWith(x)))||(k.length>=5&&d.sk.includes(k)))}
+ return norm(d.name+' '+d.username).includes(t)}
+function render(){
+ const t=norm(q.value.trim());
+ const r=(t?DATA.filter(d=>match(d,t,q.value)):DATA).slice().sort((x,y)=>x.name.localeCompare(y.name));
+ out.innerHTML='';
+ if(!r.length){out.innerHTML='<p class="hint">'+T[L].n+'</p>';return}
+ r.forEach(d=>{
+  const e=document.createElement('div');e.className='item';
+  e.innerHTML='<div class="name"></div><div class="user"></div><button>'+T[L].c+'</button>';
+  e.querySelector('.name').textContent=d.name;
+  e.querySelector('.user').textContent=d.username;
+  const b=e.querySelector('button');
+  b.onclick=async()=>{
+   try{await navigator.clipboard.writeText(d.username)}catch(x){
+    const ta=document.createElement('textarea');ta.value=d.username;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+   b.textContent=T[L].d;b.className='ok';setTimeout(()=>{b.textContent=T[L].c;b.className=''},1500)};
+  out.appendChild(e)});
+}
+function apply(){const h=document.documentElement;h.lang=L;h.dir=L=='ar'?'rtl':'ltr';
+ document.title=T[L].t;ttl.textContent=T[L].t;q.placeholder=T[L].p;lang.textContent=T[L].l;render()}
+lang.onclick=()=>{L=L=='ar'?'en':'ar';localStorage.setItem('lang',L);apply()};
+q.addEventListener('input',render);apply();
+</script></body></html>
